@@ -1,0 +1,1541 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SafeQuest — Workplace Safety Management System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Press+Start+2P&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0b0f14;
+      --surface: #121922;
+      --surface-alt: #18222f;
+      --border: #2c3e50;
+      --border-strong: #000000;
+      --ink: #e8f1e8;
+      --muted: #9ab0a4;
+      --green: #39ff14;
+      --green-dim: #1c7a12;
+      --green-ink: #071207;
+      --amber: #ffb000;
+      --amber-ink: #1a1200;
+      --red: #ff4d4d;
+      --red-ink: #1f0000;
+      --cyan: #38e8ff;
+      --cyan-ink: #001a1f;
+
+      --font-pixel: "Press Start 2P", "Courier New", monospace;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+      --space-1: 4px;
+      --space-2: 8px;
+      --space-3: 12px;
+      --space-4: 16px;
+      --space-6: 24px;
+      --space-8: 32px;
+
+      --shadow-hard: 4px 4px 0px #000000;
+      --shadow-hard-sm: 2px 2px 0px #000000;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 14px;
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+
+    /* Optional CRT Scanlines */
+    body.crt-enabled::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(
+        rgba(18, 16, 16, 0) 50%,
+        rgba(0, 0, 0, 0.22) 50%
+      );
+      background-size: 100% 4px;
+      pointer-events: none;
+      z-index: 900;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      body.crt-enabled::after { display: none; }
+      * { animation: none !important; transition: none !important; }
+    }
+
+    /* Typography */
+    h1, h2, h3, .pixel {
+      font-family: var(--font-pixel);
+      letter-spacing: 0.03em;
+      line-height: 1.4;
+      margin: 0;
+    }
+    h1 { font-size: 18px; color: var(--green); }
+    h2 { font-size: 14px; color: var(--green); }
+    h3 { font-size: 12px; color: var(--ink); }
+
+    .muted { color: var(--muted); }
+    .sr-only {
+      position: absolute; width: 1px; height: 1px;
+      padding: 0; margin: -1px; overflow: hidden;
+      clip: rect(0,0,0,0); border: 0;
+    }
+
+    /* Layout Shell */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    .topbar {
+      background: var(--surface);
+      border-bottom: 3px solid var(--border-strong);
+      box-shadow: 0 3px 0 rgba(57, 255, 20, 0.15);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .topbar-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: var(--space-3) var(--space-4);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      background: var(--green);
+      color: var(--green-ink);
+      border: 3px solid var(--border-strong);
+      box-shadow: var(--shadow-hard-sm);
+      display: grid;
+      place-items: center;
+      font-family: var(--font-pixel);
+      font-size: 14px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-2);
+    }
+
+    .main-container {
+      max-width: 1200px;
+      width: 100%;
+      margin: 0 auto;
+      padding: var(--space-6) var(--space-4);
+      flex: 1;
+    }
+
+    /* Chunky 8-bit Buttons */
+    .btn {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 9px 14px;
+      border: 3px solid var(--border-strong);
+      border-radius: 0;
+      background: var(--surface-alt);
+      color: var(--ink);
+      box-shadow: var(--shadow-hard);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-2);
+      transition: transform 80ms ease, box-shadow 80ms ease, background 120ms ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: #233142;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translate(3px, 3px);
+      box-shadow: 1px 1px 0px #000000;
+    }
+
+    .btn:focus-visible {
+      outline: 3px solid var(--cyan);
+      outline-offset: 2px;
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--green);
+      color: var(--green-ink);
+    }
+    .btn-primary:hover:not(:disabled) { background: #5aff3b; }
+
+    .btn-amber {
+      background: var(--amber);
+      color: var(--amber-ink);
+    }
+    .btn-amber:hover:not(:disabled) { background: #ffc433; }
+
+    .btn-danger {
+      background: var(--red);
+      color: var(--red-ink);
+    }
+    .btn-danger:hover:not(:disabled) { background: #ff6b6b; }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 12px;
+      box-shadow: var(--shadow-hard-sm);
+    }
+
+    .btn-nav.active {
+      background: var(--green);
+      color: var(--green-ink);
+    }
+
+    /* Cards & Panels */
+    .card {
+      background: var(--surface);
+      border: 3px solid var(--border);
+      box-shadow: var(--shadow-hard);
+      padding: var(--space-4);
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+      padding-bottom: var(--space-3);
+      margin-bottom: var(--space-4);
+      border-bottom: 2px dashed var(--border);
+    }
+
+    /* Grids */
+    .grid-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: var(--space-4);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--space-6);
+    }
+    @media (min-width: 900px) {
+      .grid-2 { grid-template-columns: 1.2fr 1fr; }
+    }
+
+    .stack { display: flex; flex-direction: column; gap: var(--space-4); }
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+    .row-between { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); }
+
+    /* Badges */
+    .badge {
+      display: inline-block;
+      font-family: var(--font-pixel);
+      font-size: 9px;
+      padding: 4px 7px;
+      border: 2px solid var(--border-strong);
+      text-transform: uppercase;
+      line-height: 1.2;
+    }
+    .badge-green { background: var(--green); color: var(--green-ink); }
+    .badge-amber { background: var(--amber); color: var(--amber-ink); }
+    .badge-red { background: var(--red); color: var(--red-ink); }
+    .badge-cyan { background: var(--cyan); color: var(--cyan-ink); }
+    .badge-muted { background: var(--surface-alt); color: var(--muted); border-color: var(--border); }
+
+    /* Forms & Inputs */
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: var(--space-4);
+    }
+
+    .field label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--green);
+      letter-spacing: 0.04em;
+    }
+
+    .input, select.input, textarea.input {
+      width: 100%;
+      font-family: var(--font-mono);
+      font-size: 14px;
+      padding: 10px 12px;
+      background: var(--bg);
+      color: var(--ink);
+      border: 3px solid var(--border);
+      border-radius: 0;
+    }
+
+    .input:focus {
+      outline: none;
+      border-color: var(--green);
+      box-shadow: 0 0 0 2px rgba(57, 255, 20, 0.25);
+    }
+
+    textarea.input { resize: vertical; min-height: 88px; }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--space-3);
+    }
+    @media (min-width: 600px) {
+      .form-grid-2 { grid-template-columns: 1fr 1fr; }
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      border: 3px solid var(--border);
+      background: var(--bg);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      background: var(--surface-alt);
+      color: var(--green);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      white-space: nowrap;
+    }
+
+    tbody tr {
+      cursor: pointer;
+      transition: background 100ms ease;
+    }
+    tbody tr:hover { background: rgba(57, 255, 20, 0.08); }
+
+    /* Alerts Strip */
+    .alert-box {
+      border: 3px solid var(--amber);
+      background: rgba(255, 176, 0, 0.1);
+      padding: var(--space-3) var(--space-4);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+    }
+    .alert-box.danger {
+      border-color: var(--red);
+      background: rgba(255, 77, 77, 0.12);
+    }
+
+    /* Kit Card */
+    .kit-card {
+      background: var(--surface-alt);
+      border: 3px solid var(--border);
+      box-shadow: var(--shadow-hard-sm);
+      padding: var(--space-4);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+    }
+    .kit-card.low-stock { border-color: var(--amber); }
+    .kit-card.expired { border-color: var(--red); }
+
+    .kit-qty {
+      font-family: var(--font-pixel);
+      font-size: 16px;
+      color: var(--green);
+    }
+    .kit-card.low-stock .kit-qty { color: var(--amber); }
+    .kit-card.expired .kit-qty { color: var(--red); }
+
+    /* Empty State */
+    .empty-state {
+      border: 2px dashed var(--border);
+      padding: var(--space-6);
+      text-align: center;
+      color: var(--muted);
+    }
+    .empty-state .pixel {
+      font-size: 11px;
+      color: var(--ink);
+      margin-bottom: var(--space-2);
+    }
+
+    /* Login Screen */
+    .login-wrap {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: var(--space-4);
+    }
+    .login-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface);
+      border: 4px solid var(--green);
+      box-shadow: 8px 8px 0px #000000;
+      padding: var(--space-6);
+    }
+    .demo-hint {
+      background: var(--bg);
+      border: 2px dashed var(--border);
+      padding: var(--space-3);
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: var(--space-4);
+    }
+    .demo-hint code {
+      color: var(--green);
+      font-weight: 700;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      display: none;
+      place-items: center;
+      padding: var(--space-4);
+      z-index: 500;
+    }
+    .modal-backdrop.open { display: grid; }
+
+    .modal {
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 4px solid var(--green);
+      box-shadow: 8px 8px 0px #000000;
+      padding: var(--space-6);
+    }
+
+    /* Loading Overlay */
+    .loading-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      background: var(--green);
+      color: var(--green-ink);
+      font-family: var(--font-pixel);
+      font-size: 10px;
+      text-align: center;
+      padding: 6px;
+      z-index: 700;
+      display: none;
+    }
+    .loading-bar.active { display: block; }
+
+    /* Toast Container */
+    .toast-container {
+      position: fixed;
+      bottom: var(--space-4);
+      right: var(--space-4);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+      z-index: 800;
+      max-width: 340px;
+      width: calc(100% - 32px);
+    }
+
+    .toast {
+      background: var(--surface);
+      border: 3px solid var(--green);
+      box-shadow: var(--shadow-hard);
+      padding: 10px 14px;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-2);
+    }
+    .toast.error { border-color: var(--red); }
+    .toast.info { border-color: var(--cyan); }
+
+    /* Avatar selector */
+    .avatar-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+    }
+    .avatar-btn {
+      width: 48px;
+      height: 48px;
+      font-size: 22px;
+      background: var(--bg);
+      border: 3px solid var(--border);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+    .avatar-btn.selected {
+      border-color: var(--green);
+      background: rgba(57, 255, 20, 0.15);
+    }
+  </style>
+</head>
+<body class="crt-enabled">
+  <div id="loadingBar" class="loading-bar" role="status" aria-live="polite">SYNCING WITH GOOGLE SHEETS...</div>
+  <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- AUTH VIEW (/login) -->
+  <main id="view-login" class="login-wrap">
+    <section class="login-card" aria-labelledby="loginTitle">
+      <div class="row" style="margin-bottom: var(--space-4);">
+        <div class="brand-icon" aria-hidden="true">SQ</div>
+        <div>
+          <h1 id="loginTitle">SAFEQUEST</h1>
+          <div class="brand-sub">Workplace Safety Management System</div>
+        </div>
+      </div>
+
+      <p class="muted" style="margin-top:0; font-size:13px;">
+        Track first-aid kit stock and log/report workplace incidents.
+      </p>
+
+      <div class="demo-hint">
+        DEMO SESSION (IN-MEMORY): Username <code>user</code> / Password <code>123</code>
+      </div>
+
+      <form id="loginForm" novalidate>
+        <div class="field">
+          <label for="loginUser">Username</label>
+          <input id="loginUser" class="input" type="text" autocomplete="username" value="user" required>
+        </div>
+        <div class="field">
+          <label for="loginPass">Password</label>
+          <input id="loginPass" class="input" type="password" autocomplete="current-password" value="123" required>
+        </div>
+        <div id="loginError" style="color: var(--red); font-size: 12px; margin-bottom: var(--space-3); display:none;" role="alert"></div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">START SESSION &rarr;</button>
+      </form>
+    </section>
+  </main>
+
+  <!-- AUTHENTICATED APP SHELL -->
+  <div id="appShell" class="app-shell" style="display:none;">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">SQ</div>
+          <div>
+            <h1>SAFEQUEST</h1>
+            <div class="brand-sub">Workplace Safety Management System</div>
+          </div>
+        </div>
+
+        <nav class="nav" aria-label="Primary Navigation">
+          <button type="button" class="btn btn-sm btn-nav active" data-route="dashboard">Dashboard</button>
+          <button type="button" class="btn btn-sm btn-nav" data-route="incidents">Incidents</button>
+          <button type="button" class="btn btn-sm btn-nav" data-route="account">Account</button>
+          <button type="button" class="btn btn-sm btn-primary" id="btnQuickReport">+ Report</button>
+        </nav>
+      </div>
+    </header>
+
+    <main class="main-container">
+      <!-- DASHBOARD VIEW (/) -->
+      <section id="view-dashboard" class="stack" aria-labelledby="dashHeading">
+        <div class="row-between">
+          <div>
+            <h2 id="dashHeading">COMMAND DASHBOARD</h2>
+            <div class="muted" style="font-size:12px; margin-top:4px;">
+              Operator: <strong id="dashOperator"></strong> &middot;
+              Sync Status: <span id="apiStatusBadge" class="badge badge-muted">CHECKING</span>
+            </div>
+          </div>
+          <div class="row">
+            <button type="button" class="btn btn-sm" id="btnRefreshAll">Sync Sheets</button>
+            <button type="button" class="btn btn-sm btn-amber" id="btnOpenAddKit">+ Add Kit Item</button>
+          </div>
+        </div>
+
+        <!-- ALERTS -->
+        <div id="alertsRegion" class="stack" aria-live="polite"></div>
+
+        <!-- KIT STATUS CARDS -->
+        <div class="card">
+          <div class="card-header">
+            <h3>FIRST-AID KIT STATUS</h3>
+            <span class="muted" style="font-size:12px;">Flags low stock (qty &lt; min_qty) &amp; expiry</span>
+          </div>
+          <div id="kitsGrid" class="grid-cards"></div>
+        </div>
+
+        <!-- INCIDENT FEED -->
+        <div class="card">
+          <div class="card-header">
+            <h3>RECENT INCIDENT FEED</h3>
+            <button type="button" class="btn btn-sm" id="btnViewAllIncidents">View All &rarr;</button>
+          </div>
+          <div id="dashboardIncidentFeed"></div>
+        </div>
+      </section>
+
+      <!-- INCIDENTS VIEW (/incidents) -->
+      <section id="view-incidents" class="stack" style="display:none;" aria-labelledby="incHeading">
+        <div class="row-between">
+          <div>
+            <h2 id="incHeading">INCIDENT LOG &amp; WORKFLOW</h2>
+            <div class="muted" style="font-size:12px; margin-top:4px;">
+              Click any incident row to inspect details and update status workflow.
+            </div>
+          </div>
+          <button type="button" class="btn btn-primary" id="btnOpenReportIncident">+ Report Incident</button>
+        </div>
+
+        <div class="card">
+          <div class="row" style="margin-bottom: var(--space-4);">
+            <div class="field" style="margin-bottom:0; min-width:160px;">
+              <label for="filterStatus">Status</label>
+              <select id="filterStatus" class="input">
+                <option value="ALL">All Statuses</option>
+                <option value="Logged">Logged</option>
+                <option value="Investigating">Investigating</option>
+                <option value="Resolved">Resolved</option>
+              </select>
+            </div>
+            <div class="field" style="margin-bottom:0; min-width:160px;">
+              <label for="filterSeverity">Severity</label>
+              <select id="filterSeverity" class="input">
+                <option value="ALL">All Severities</option>
+                <option value="High">High</option>
+                <option value="Medium">Medium</option>
+                <option value="Low">Low</option>
+              </select>
+            </div>
+          </div>
+          <div id="incidentsTableContainer"></div>
+        </div>
+      </section>
+
+      <!-- ACCOUNT & PROFILE VIEW (/account, /account/profile) -->
+      <section id="view-account" class="stack" style="display:none;" aria-labelledby="accHeading">
+        <div class="row-between">
+          <h2 id="accHeading">ACCOUNT &amp; PROFILE</h2>
+          <div class="row">
+            <button type="button" class="btn btn-sm btn-primary" id="tabProfile">Profile</button>
+            <button type="button" class="btn btn-sm" id="tabPrefs">Preferences</button>
+          </div>
+        </div>
+
+        <!-- PROFILE SUB-VIEW -->
+        <div id="subview-profile" class="card">
+          <div class="card-header">
+            <h3>STAFF PROFILE (/account/profile)</h3>
+            <span class="badge badge-cyan" id="profileRoleBadge">STAFF</span>
+          </div>
+          <form id="profileForm">
+            <div class="field">
+              <label>Avatar</label>
+              <div class="avatar-grid" id="avatarGrid" role="radiogroup" aria-label="Select avatar"></div>
+            </div>
+            <div class="form-grid-2">
+              <div class="field">
+                <label for="profName">Full Name</label>
+                <input id="profName" class="input" type="text" required>
+              </div>
+              <div class="field">
+                <label for="profContact">Contact</label>
+                <input id="profContact" class="input" type="text" placeholder="e.g. +60 12-345 6789">
+              </div>
+            </div>
+            <div class="field">
+              <label for="profLocation">Location</label>
+              <input id="profLocation" class="input" type="text" placeholder="e.g. Block A, Level 2">
+            </div>
+            <button type="submit" class="btn btn-primary">Save Profile</button>
+          </form>
+        </div>
+
+        <!-- PREFERENCES SUB-VIEW -->
+        <div id="subview-prefs" class="card" style="display:none;">
+          <div class="card-header">
+            <h3>PREFERENCES &amp; BACKEND (/account)</h3>
+          </div>
+          <div class="stack">
+            <div class="row-between">
+              <div>
+                <strong>CRT Scanline Overlay</strong>
+                <div class="muted" style="font-size:12px;">Toggle retro monitor scanline visual effect.</div>
+              </div>
+              <button type="button" class="btn btn-sm" id="btnToggleCrt">CRT: ON</button>
+            </div>
+
+            <div class="field" style="margin-bottom:0;">
+              <label for="apiUrlInput">Apps Script Web App Endpoint (Google Sheets)</label>
+              <input id="apiUrlInput" class="input" type="url">
+              <div class="row" style="margin-top: var(--space-2);">
+                <button type="button" class="btn btn-sm btn-primary" id="btnSaveApiUrl">Update &amp; Test Sync</button>
+              </div>
+            </div>
+
+            <hr style="border:0; border-top:2px dashed var(--border); width:100%;">
+
+            <div class="row-between">
+              <div>
+                <strong>End Session</strong>
+                <div class="muted" style="font-size:12px;">Clears in-memory session and returns to /login.</div>
+              </div>
+              <button type="button" class="btn btn-danger" id="btnLogout">Logout</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL: REPORT INCIDENT -->
+  <div id="modalIncident" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalIncidentTitle">
+    <div class="modal">
+      <div class="card-header">
+        <h3 id="modalIncidentTitle">REPORT WORKPLACE INCIDENT</h3>
+        <button type="button" class="btn btn-sm" data-close="modalIncident" aria-label="Close modal">X</button>
+      </div>
+      <form id="incidentForm">
+        <div class="form-grid-2">
+          <div class="field">
+            <label for="incType">Incident Type</label>
+            <select id="incType" class="input" required>
+              <option value="Slip & Fall">Slip &amp; Fall</option>
+              <option value="Minor Cut / Injury">Minor Cut / Injury</option>
+              <option value="Chemical / Spill">Chemical / Spill</option>
+              <option value="Electrical Hazard">Electrical Hazard</option>
+              <option value="Near Miss">Near Miss</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="incSeverity">Severity</label>
+            <select id="incSeverity" class="input" required>
+              <option value="Low">Low</option>
+              <option value="Medium">Medium</option>
+              <option value="High">High</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-grid-2">
+          <div class="field">
+            <label for="incLocation">Location</label>
+            <input id="incLocation" class="input" type="text" required placeholder="e.g. Pantry, Block B">
+          </div>
+          <div class="field">
+            <label for="incOccurred">Occurred At</label>
+            <input id="incOccurred" class="input" type="datetime-local" required>
+          </div>
+        </div>
+        <div class="field">
+          <label for="incDesc">Description</label>
+          <textarea id="incDesc" class="input" required placeholder="Describe what happened and immediate actions taken..."></textarea>
+        </div>
+        <div class="row-between">
+          <button type="button" class="btn" data-close="modalIncident">Cancel</button>
+          <button type="submit" class="btn btn-primary">Submit Incident</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD KIT ITEM -->
+  <div id="modalKit" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalKitTitle">
+    <div class="modal">
+      <div class="card-header">
+        <h3 id="modalKitTitle">ADD FIRST-AID KIT ITEM</h3>
+        <button type="button" class="btn btn-sm" data-close="modalKit" aria-label="Close modal">X</button>
+      </div>
+      <form id="kitForm">
+        <div class="form-grid-2">
+          <div class="field">
+            <label for="kitLocation">Location</label>
+            <input id="kitLocation" class="input" type="text" required placeholder="e.g. Block A, Level 2">
+          </div>
+          <div class="field">
+            <label for="kitItem">Item Name</label>
+            <input id="kitItem" class="input" type="text" required placeholder="e.g. Adhesive Bandages">
+          </div>
+        </div>
+        <div class="form-grid-2">
+          <div class="field">
+            <label for="kitQty">Current Qty</label>
+            <input id="kitQty" class="input" type="number" min="0" required value="10">
+          </div>
+          <div class="field">
+            <label for="kitMinQty">Min Qty Threshold</label>
+            <input id="kitMinQty" class="input" type="number" min="0" required value="5">
+          </div>
+        </div>
+        <div class="field">
+          <label for="kitExpiry">Expiry Date</label>
+          <input id="kitExpiry" class="input" type="date" required>
+        </div>
+        <div class="row-between">
+          <button type="button" class="btn" data-close="modalKit">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Kit Item</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: INCIDENT DETAIL & STATUS WORKFLOW -->
+  <div id="modalDetail" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalDetailTitle">
+    <div class="modal">
+      <div class="card-header">
+        <h3 id="modalDetailTitle">INCIDENT DETAIL</h3>
+        <button type="button" class="btn btn-sm" data-close="modalDetail" aria-label="Close modal">X</button>
+      </div>
+      <div id="detailBody" class="stack"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: IN-PAGE CONFIRM -->
+  <div id="modalConfirm" class="modal-backdrop" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal" style="max-width:420px;">
+      <h3 id="confirmTitle" style="color: var(--amber); margin-bottom: var(--space-3);">CONFIRM ACTION</h3>
+      <p id="confirmMessage" style="margin:0 0 var(--space-4) 0;"></p>
+      <div class="row-between">
+        <button type="button" class="btn" id="confirmCancel">Cancel</button>
+        <button type="button" class="btn btn-primary" id="confirmOk">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      // =========================================================================
+      // STATE & CONFIG (Session held in memory)
+      // =========================================================================
+      const DEFAULT_API_URL =
+        "https://script.google.com/macros/s/AKfycbxD8Wx9nK-I5TUMNeJ1XkXqDM9hzKrZJpyev7vFlHjKLueeAv_2FK8c1qAkKMDZ2Vycnw/exec";
+
+      const AVATARS = ["🛡️", "⛑️", "👾", "🩺", "🦺", "⚡"];
+
+      const state = {
+        apiUrl: DEFAULT_API_URL,
+        apiOnline: false,
+        session: null, // { username, name, role, contact, location, avatar }
+        route: "dashboard",
+        accountTab: "profile",
+        crtEnabled: true,
+        kits: [],
+        incidents: []
+      };
+
+      // =========================================================================
+      // FEEDBACK API: toast.success/error/info, confirm(), loading(), empty()
+      // =========================================================================
+      const Feedback = {
+        toast: {
+          show(type, message) {
+            const container = document.getElementById("toastContainer");
+            const el = document.createElement("div");
+            el.className = `toast ${type}`;
+            el.innerHTML = `<span>${escapeHtml(message)}</span>`;
+            const closeBtn = document.createElement("button");
+            closeBtn.type = "button";
+            closeBtn.className = "btn btn-sm";
+            closeBtn.textContent = "X";
+            closeBtn.setAttribute("aria-label", "Dismiss notification");
+            closeBtn.onclick = () => el.remove();
+            el.appendChild(closeBtn);
+            container.appendChild(el);
+            setTimeout(() => el.remove(), 4500);
+          },
+          success(msg) { this.show("success", msg); },
+          error(msg) { this.show("error", msg); },
+          info(msg) { this.show("info", msg); }
+        },
+
+        loading(active, label = "SYNCING WITH GOOGLE SHEETS...") {
+          const bar = document.getElementById("loadingBar");
+          bar.textContent = label;
+          bar.classList.toggle("active", Boolean(active));
+        },
+
+        confirm(title, message) {
+          return new Promise((resolve) => {
+            const backdrop = document.getElementById("modalConfirm");
+            document.getElementById("confirmTitle").textContent = title;
+            document.getElementById("confirmMessage").textContent = message;
+            backdrop.classList.add("open");
+
+            const okBtn = document.getElementById("confirmOk");
+            const cancelBtn = document.getElementById("confirmCancel");
+
+            const cleanup = (result) => {
+              backdrop.classList.remove("open");
+              okBtn.onclick = null;
+              cancelBtn.onclick = null;
+              resolve(result);
+            };
+
+            okBtn.onclick = () => cleanup(true);
+            cancelBtn.onclick = () => cleanup(false);
+            okBtn.focus();
+          });
+        },
+
+        empty(title, subtitle) {
+          return `
+            <div class="empty-state">
+              <div class="pixel">${escapeHtml(title)}</div>
+              <div style="font-size:13px;">${escapeHtml(subtitle)}</div>
+            </div>
+          `;
+        }
+      };
+
+      // =========================================================================
+      // SINGLE API CLIENT WRAPPER (Apps Script Web App -> Google Sheets)
+      // =========================================================================
+      const SafeQuestAPI = {
+        async get(sheet) {
+          Feedback.loading(true, `LOADING ${sheet.toUpperCase()}...`);
+          try {
+            const url = `${state.apiUrl}?sheet=${encodeURIComponent(sheet)}&action=read`;
+            const res = await fetch(url, { method: "GET" });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const json = await res.json();
+            if (json.error) throw new Error(json.error);
+            state.apiOnline = true;
+            return Array.isArray(json.data) ? json.data : [];
+          } catch (err) {
+            state.apiOnline = false;
+            throw err;
+          } finally {
+            Feedback.loading(false);
+          }
+        },
+
+        async post(sheet, action, data) {
+          Feedback.loading(true, `SAVING TO ${sheet.toUpperCase()}...`);
+          try {
+            // Use text/plain body to avoid Apps Script CORS preflight rejection
+            const payload = {
+              sheet,
+              action,
+              auth: state.session ? state.session.username : "anonymous",
+              data
+            };
+            const res = await fetch(state.apiUrl, {
+              method: "POST",
+              headers: { "Content-Type": "text/plain;charset=utf-8" },
+              body: JSON.stringify(payload)
+            });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const json = await res.json();
+            if (json.error) throw new Error(json.error);
+            state.apiOnline = true;
+            return json;
+          } catch (err) {
+            state.apiOnline = false;
+            throw err;
+          } finally {
+            Feedback.loading(false);
+          }
+        }
+      };
+
+      // =========================================================================
+      // UTILITIES
+      // =========================================================================
+      function escapeHtml(str) {
+        return String(str ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function formatDate(iso) {
+        if (!iso) return "—";
+        const d = new Date(iso);
+        if (isNaN(d.getTime())) return String(iso);
+        return d.toLocaleString(undefined, {
+          year: "numeric", month: "short", day: "2-digit",
+          hour: "2-digit", minute: "2-digit"
+        });
+      }
+
+      function isExpired(dateStr) {
+        if (!dateStr) return false;
+        const d = new Date(dateStr);
+        if (isNaN(d.getTime())) return false;
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        return d < today;
+      }
+
+      function severityBadge(sev) {
+        const s = String(sev || "Low");
+        if (s === "High") return `<span class="badge badge-red">[ HIGH ]</span>`;
+        if (s === "Medium") return `<span class="badge badge-amber">[ MEDIUM ]</span>`;
+        return `<span class="badge badge-green">[ LOW ]</span>`;
+      }
+
+      function statusBadge(st) {
+        const s = String(st || "Logged");
+        if (s === "Resolved") return `<span class="badge badge-green">${escapeHtml(s)}</span>`;
+        if (s === "Investigating") return `<span class="badge badge-amber">${escapeHtml(s)}</span>`;
+        return `<span class="badge badge-cyan">${escapeHtml(s)}</span>`;
+      }
+
+      function openModal(id) {
+        document.getElementById(id).classList.add("open");
+      }
+
+      function closeModal(id) {
+        document.getElementById(id).classList.remove("open");
+      }
+
+      // =========================================================================
+      // SYNC & DATA LOADING
+      // =========================================================================
+      async function syncAllSheets(silent = false) {
+        try {
+          const [kits, incidents] = await Promise.all([
+            SafeQuestAPI.get("Kits"),
+            SafeQuestAPI.get("Incidents")
+          ]);
+          state.kits = kits;
+          state.incidents = incidents;
+          updateApiBadge();
+          renderCurrentView();
+          if (!silent) Feedback.toast.success("Synced with Google Sheets.");
+        } catch (err) {
+          updateApiBadge();
+          renderCurrentView();
+          if (!silent) {
+            Feedback.toast.info("Live Sheets sync unavailable in preview — operating in local session mode.");
+          }
+        }
+      }
+
+      function updateApiBadge() {
+        const el = document.getElementById("apiStatusBadge");
+        if (state.apiOnline) {
+          el.className = "badge badge-green";
+          el.textContent = "SHEETS LIVE";
+        } else {
+          el.className = "badge badge-amber";
+          el.textContent = "LOCAL SESSION";
+        }
+      }
+
+      // =========================================================================
+      // AUTH & ROUTER (Session Guard)
+      // =========================================================================
+      function guardAndNavigate(route) {
+        if (!state.session) {
+          document.getElementById("view-login").style.display = "grid";
+          document.getElementById("appShell").style.display = "none";
+          return;
+        }
+
+        document.getElementById("view-login").style.display = "none";
+        document.getElementById("appShell").style.display = "flex";
+        state.route = route;
+
+        ["dashboard", "incidents", "account"].forEach((r) => {
+          document.getElementById(`view-${r}`).style.display = r === route ? "flex" : "none";
+        });
+
+        document.querySelectorAll(".btn-nav").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.route === route);
+        });
+
+        renderCurrentView();
+      }
+
+      function renderCurrentView() {
+        if (!state.session) return;
+        document.getElementById("dashOperator").textContent =
+          `${state.session.avatar} ${state.session.name}`;
+
+        if (state.route === "dashboard") renderDashboard();
+        if (state.route === "incidents") renderIncidentsView();
+        if (state.route === "account") renderAccountView();
+      }
+
+      // =========================================================================
+      // RENDER: DASHBOARD
+      // =========================================================================
+      function renderDashboard() {
+        // Alerts
+        const alertsEl = document.getElementById("alertsRegion");
+        const alerts = [];
+
+        state.kits.forEach((k) => {
+          const qty = Number(k.qty);
+          const min = Number(k.min_qty);
+          if (isExpired(k.expiry)) {
+            alerts.push({
+              danger: true,
+              text: `EXPIRED KIT ITEM: ${k.item} (${k.location}) expired on ${k.expiry}.`
+            });
+          } else if (!isNaN(qty) && !isNaN(min) && qty < min) {
+            alerts.push({
+              danger: false,
+              text: `LOW STOCK: ${k.item} at ${k.location} (${qty}/${min} remaining).`
+            });
+          }
+        });
+
+        state.incidents
+          .filter((i) => i.severity === "High" && i.status !== "Resolved")
+          .forEach((i) => {
+            alerts.push({
+              danger: true,
+              text: `OPEN HIGH-SEVERITY INCIDENT: ${i.type} at ${i.location} (${i.id}).`
+            });
+          });
+
+        alertsEl.innerHTML = alerts.length
+          ? alerts.map((a) => `
+              <div class="alert-box ${a.danger ? "danger" : ""}" role="alert">
+                <span><strong>${a.danger ? "CRITICAL ALERT:" : "WARNING:"}</strong> ${escapeHtml(a.text)}</span>
+              </div>
+            `).join("")
+          : "";
+
+        // Kits Grid
+        const kitsGrid = document.getElementById("kitsGrid");
+        if (!state.kits.length) {
+          kitsGrid.innerHTML = Feedback.empty(
+            "NO FIRST-AID KITS LOGGED",
+            "Add a first-aid kit item or populate the 'Kits' tab in your Google Sheet."
+          );
+        } else {
+          kitsGrid.innerHTML = state.kits.map((k) => {
+            const qty = Number(k.qty);
+            const min = Number(k.min_qty);
+            const expired = isExpired(k.expiry);
+            const low = !isNaN(qty) && !isNaN(min) && qty < min;
+            const cls = expired ? "expired" : low ? "low-stock" : "";
+            const status = expired
+              ? `<span class="badge badge-red">EXPIRED</span>`
+              : low
+                ? `<span class="badge badge-amber">LOW STOCK</span>`
+                : `<span class="badge badge-green">OK</span>`;
+
+            return `
+              <article class="kit-card ${cls}">
+                <div class="row-between">
+                  <span class="muted" style="font-size:11px;">${escapeHtml(k.id || "KIT")}</span>
+                  ${status}
+                </div>
+                <strong style="font-size:15px;">${escapeHtml(k.item)}</strong>
+                <div class="muted" style="font-size:12px;">Location: ${escapeHtml(k.location)}</div>
+                <div class="row-between" style="margin-top: var(--space-2);">
+                  <div>
+                    <div class="muted" style="font-size:11px;">QTY / MIN</div>
+                    <div class="kit-qty">${escapeHtml(k.qty)} <span style="font-size:11px; color:var(--muted);">/ ${escapeHtml(k.min_qty)}</span></div>
+                  </div>
+                  <div style="text-align:right;">
+                    <div class="muted" style="font-size:11px;">EXPIRY</div>
+                    <div style="font-size:12px;">${escapeHtml(k.expiry || "—")}</div>
+                  </div>
+                </div>
+              </article>
+            `;
+          }).join("");
+        }
+
+        // Recent Incident Feed
+        const feedEl = document.getElementById("dashboardIncidentFeed");
+        const recent = [...state.incidents].slice(-5).reverse();
+        if (!recent.length) {
+          feedEl.innerHTML = Feedback.empty(
+            "NO INCIDENTS REPORTED",
+            "Use '+ Report' to log a workplace safety incident."
+          );
+        } else {
+          feedEl.innerHTML = renderIncidentTableHtml(recent);
+          attachIncidentRowClicks(feedEl);
+        }
+      }
+
+      // =========================================================================
+      // RENDER: INCIDENTS
+      // =========================================================================
+      function renderIncidentsView() {
+        const statusFilter = document.getElementById("filterStatus").value;
+        const sevFilter = document.getElementById("filterSeverity").value;
+
+        const filtered = [...state.incidents].reverse().filter((inc) => {
+          const matchStatus = statusFilter === "ALL" || inc.status === statusFilter;
+          const matchSev = sevFilter === "ALL" || inc.severity === sevFilter;
+          return matchStatus && matchSev;
+        });
+
+        const container = document.getElementById("incidentsTableContainer");
+        if (!filtered.length) {
+          container.innerHTML = Feedback.empty(
+            "NO MATCHING INCIDENTS",
+            "No incidents match the current filters, or none have been logged yet."
+          );
+          return;
+        }
+
+        container.innerHTML = renderIncidentTableHtml(filtered);
+        attachIncidentRowClicks(container);
+      }
+
+      function renderIncidentTableHtml(list) {
+        return `
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Type</th>
+                  <th>Severity</th>
+                  <th>Location</th>
+                  <th>Status</th>
+                  <th>Occurred</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${list.map((inc) => `
+                  <tr data-inc-id="${escapeHtml(inc.id)}" tabindex="0">
+                    <td><strong>${escapeHtml(inc.id)}</strong></td>
+                    <td>${escapeHtml(inc.type)}</td>
+                    <td>${severityBadge(inc.severity)}</td>
+                    <td>${escapeHtml(inc.location)}</td>
+                    <td>${statusBadge(inc.status)}</td>
+                    <td>${escapeHtml(formatDate(inc.occurred_at))}</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      function attachIncidentRowClicks(container) {
+        container.querySelectorAll("tr[data-inc-id]").forEach((row) => {
+          const open = () => openIncidentDetail(row.dataset.incId);
+          row.onclick = open;
+          row.onkeydown = (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              open();
+            }
+          };
+        });
+      }
+
+      function openIncidentDetail(id) {
+        const inc = state.incidents.find((i) => String(i.id) === String(id));
+        if (!inc) return;
+
+        const nextStatus =
+          inc.status === "Logged" ? "Investigating" :
+          inc.status === "Investigating" ? "Resolved" : null;
+
+        document.getElementById("modalDetailTitle").textContent = `INCIDENT ${inc.id}`;
+        document.getElementById("detailBody").innerHTML = `
+          <div class="row-between">
+            ${severityBadge(inc.severity)}
+            ${statusBadge(inc.status)}
+          </div>
+          <div class="form-grid-2" style="background:var(--bg); padding:var(--space-3); border:2px solid var(--border);">
+            <div><span class="muted">Type:</span><br><strong>${escapeHtml(inc.type)}</strong></div>
+            <div><span class="muted">Location:</span><br><strong>${escapeHtml(inc.location)}</strong></div>
+            <div><span class="muted">Occurred:</span><br><strong>${escapeHtml(formatDate(inc.occurred_at))}</strong></div>
+            <div><span class="muted">Reporter:</span><br><strong>${escapeHtml(inc.reporter || "Staff")}</strong></div>
+          </div>
+          <div>
+            <div class="muted" style="font-size:12px; margin-bottom:4px;">DESCRIPTION</div>
+            <div style="background:var(--bg); padding:var(--space-3); border:2px solid var(--border);">
+              ${escapeHtml(inc.description)}
+            </div>
+          </div>
+          <div class="row-between" style="margin-top: var(--space-2);">
+            <button type="button" class="btn" id="detailCloseBtn">Close</button>
+            ${nextStatus
+              ? `<button type="button" class="btn btn-primary" id="btnAdvanceStatus">Advance to ${nextStatus} &rarr;</button>`
+              : `<span class="badge badge-green">WORKFLOW COMPLETE</span>`
+            }
+          </div>
+        `;
+
+        document.getElementById("detailCloseBtn").onclick = () => closeModal("modalDetail");
+
+        const advBtn = document.getElementById("btnAdvanceStatus");
+        if (advBtn) {
+          advBtn.onclick = async () => {
+            const ok = await Feedback.confirm(
+              "UPDATE STATUS",
+              `Move incident ${inc.id} from "${inc.status}" to "${nextStatus}"?`
+            );
+            if (!ok) return;
+            inc.status = nextStatus;
+            closeModal("modalDetail");
+            renderCurrentView();
+            try {
+              await SafeQuestAPI.post("Incidents", "update", inc);
+              Feedback.toast.success(`Incident ${inc.id} updated to ${nextStatus} in Google Sheets.`);
+            } catch {
+              Feedback.toast.info(`Incident ${inc.id} marked as ${nextStatus} in local session.`);
+            }
+            updateApiBadge();
+          };
+        }
+
+        openModal("modalDetail");
+      }
+
+      // =========================================================================
+      // RENDER: ACCOUNT & PROFILE
+      // =========================================================================
+      function renderAccountView() {
+        const isProf = state.accountTab === "profile";
+        document.getElementById("subview-profile").style.display = isProf ? "block" : "none";
+        document.getElementById("subview-prefs").style.display = isProf ? "none" : "block";
+        document.getElementById("tabProfile").classList.toggle("btn-primary", isProf);
+        document.getElementById("tabPrefs").classList.toggle("btn-primary", !isProf);
+
+        // Profile fields
+        document.getElementById("profName").value = state.session.name;
+        document.getElementById("profContact").value = state.session.contact;
+        document.getElementById("profLocation").value = state.session.location;
+        document.getElementById("profileRoleBadge").textContent = state.session.role;
+
+        const grid = document.getElementById("avatarGrid");
+        grid.innerHTML = AVATARS.map((av) => `
+          <button type="button" class="avatar-btn ${state.session.avatar === av ? "selected" : ""}" data-av="${av}" aria-label="Avatar ${av}">
+            ${av}
+          </button>
+        `).join("");
+        grid.querySelectorAll(".avatar-btn").forEach((btn) => {
+          btn.onclick = () => {
+            state.session.avatar = btn.dataset.av;
+            renderAccountView();
+          };
+        });
+
+        // Prefs fields
+        document.getElementById("btnToggleCrt").textContent = `CRT: ${state.crtEnabled ? "ON" : "OFF"}`;
+        document.getElementById("apiUrlInput").value = state.apiUrl;
+      }
+
+      // =========================================================================
+      // EVENT LISTENERS
+      // =========================================================================
+      document.getElementById("loginForm").onsubmit = async (e) => {
+        e.preventDefault();
+        const u = document.getElementById("loginUser").value.trim();
+        const p = document.getElementById("loginPass").value;
+        const errEl = document.getElementById("loginError");
+
+        if (u === "user" && p === "123") {
+          errEl.style.display = "none";
+          state.session = {
+            username: "user",
+            name: "Staff Operator",
+            role: "STAFF",
+            contact: "",
+            location: "Main Office",
+            avatar: "🛡️"
+          };
+          Feedback.toast.success("Session started. Welcome to SafeQuest.");
+          guardAndNavigate("dashboard");
+          await syncAllSheets(true);
+        } else {
+          errEl.textContent = "Invalid credentials. Use demo account: user / 123";
+          errEl.style.display = "block";
+        }
+      };
+
+      document.querySelectorAll(".btn-nav").forEach((btn) => {
+        btn.onclick = () => guardAndNavigate(btn.dataset.route);
+      });
+
+      document.getElementById("btnViewAllIncidents").onclick = () => guardAndNavigate("incidents");
+      document.getElementById("btnRefreshAll").onclick = () => syncAllSheets(false);
+
+      // Open modals
+      const openReportModal = () => {
+        const now = new Date();
+        now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+        document.getElementById("incOccurred").value = now.toISOString().slice(0, 16);
+        openModal("modalIncident");
+      };
+      document.getElementById("btnQuickReport").onclick = openReportModal;
+      document.getElementById("btnOpenReportIncident").onclick = openReportModal;
+      document.getElementById("btnOpenAddKit").onclick = () => openModal("modalKit");
+
+      // Close modals
+      document.querySelectorAll("[data-close]").forEach((btn) => {
+        btn.onclick = () => closeModal(btn.dataset.close);
+      });
+
+      // Submit Incident
+      document.getElementById("incidentForm").onsubmit = async (e) => {
+        e.preventDefault();
+        const newInc = {
+          id: "INC-" + Date.now().toString().slice(-6),
+          type: document.getElementById("incType").value,
+          severity: document.getElementById("incSeverity").value,
+          location: document.getElementById("incLocation").value.trim(),
+          description: document.getElementById("incDesc").value.trim(),
+          occurred_at: document.getElementById("incOccurred").value,
+          status: "Logged",
+          reporter: state.session.name
+        };
+
+        state.incidents.push(newInc);
+        closeModal("modalIncident");
+        e.target.reset();
+        renderCurrentView();
+
+        try {
+          await SafeQuestAPI.post("Incidents", "create", newInc);
+          Feedback.toast.success(`Incident ${newInc.id} synced to Google Sheets.`);
+        } catch {
+          Feedback.toast.info(`Incident ${newInc.id} saved to local session.`);
+        }
+        updateApiBadge();
+      };
+
+      // Submit Kit Item
+      document.getElementById("kitForm").onsubmit = async (e) => {
+        e.preventDefault();
+        const newKit = {
+          id: "KIT-" + String(state.kits.length + 1).padStart(3, "0"),
+          location: document.getElementById("kitLocation").value.trim(),
+          item: document.getElementById("kitItem").value.trim(),
+          qty: Number(document.getElementById("kitQty").value),
+          min_qty: Number(document.getElementById("kitMinQty").value),
+          expiry: document.getElementById("kitExpiry").value
+        };
+
+        state.kits.push(newKit);
+        closeModal("modalKit");
+        e.target.reset();
+        renderCurrentView();
+
+        try {
+          await SafeQuestAPI.post("Kits", "create", newKit);
+          Feedback.toast.success(`Kit item ${newKit.id} synced to Google Sheets.`);
+        } catch {
+          Feedback.toast.info(`Kit item ${newKit.id} saved to local session.`);
+        }
+        updateApiBadge();
+      };
+
+      // Filters
+      document.getElementById("filterStatus").onchange = renderIncidentsView;
+      document.getElementById("filterSeverity").onchange = renderIncidentsView;
+
+      // Account Tabs
+      document.getElementById("tabProfile").onclick = () => {
+        state.accountTab = "profile";
+        renderAccountView();
+      };
+      document.getElementById("tabPrefs").onclick = () => {
+        state.accountTab = "prefs";
+        renderAccountView();
+      };
+
+      // Profile Save
+      document.getElementById("profileForm").onsubmit = (e) => {
+        e.preventDefault();
+        state.session.name = document.getElementById("profName").value.trim() || "Staff Operator";
+        state.session.contact = document.getElementById("profContact").value.trim();
+        state.session.location = document.getElementById("profLocation").value.trim();
+        renderCurrentView();
+        Feedback.toast.success("Profile updated for current session.");
+      };
+
+      // Preferences
+      document.getElementById("btnToggleCrt").onclick = () => {
+        state.crtEnabled = !state.crtEnabled;
+        document.body.classList.toggle("crt-enabled", state.crtEnabled);
+        renderAccountView();
+      };
+
+      document.getElementById("btnSaveApiUrl").onclick = async () => {
+        const val = document.getElementById("apiUrlInput").value.trim();
+        if (!val) return;
+        state.apiUrl = val;
+        await syncAllSheets(false);
+      };
+
+      // Logout
+      document.getElementById("btnLogout").onclick = async () => {
+        const ok = await Feedback.confirm("LOGOUT", "End your current SafeQuest session?");
+        if (!ok) return;
+        state.session = null;
+        guardAndNavigate("login");
+        Feedback.toast.info("Session ended.");
+      };
+
+      // Escape key closes open modals
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          ["modalIncident", "modalKit", "modalDetail"].forEach(closeModal);
+        }
+      });
+
+      // Boot at /login
+      guardAndNavigate("login");
+    })();
+  </script>
+</body>
+</html>
