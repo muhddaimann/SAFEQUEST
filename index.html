@@ -548,7 +548,8 @@
       </p>
 
       <div class="demo-hint">
-        DEMO SESSION (IN-MEMORY): Username <code>user</code> / Password <code>123</code>
+        DEMO SESSION (IN-MEMORY): Username <code>user</code> / Password <code>123</code><br>
+        Use sample data only. Local changes are lost on refresh.
       </div>
 
       <form id="loginForm" novalidate>
@@ -858,13 +859,10 @@
       // =========================================================================
       // STATE & CONFIG (Session held in memory)
       // =========================================================================
-      const DEFAULT_API_URL =
-        "https://script.google.com/macros/s/AKfycbxD8Wx9nK-I5TUMNeJ1XkXqDM9hzKrZJpyev7vFlHjKLueeAv_2FK8c1qAkKMDZ2Vycnw/exec";
-
       const AVATARS = ["🛡️", "⛑️", "👾", "🩺", "🦺", "⚡"];
 
       const state = {
-        apiUrl: DEFAULT_API_URL,
+        apiUrl: "",
         apiOnline: false,
         session: null, // { username, name, role, contact, location, avatar }
         route: "dashboard",
@@ -961,6 +959,7 @@
         },
 
         async post(sheet, action, data) {
+          if (!state.apiUrl) throw new Error("No Sheets endpoint configured.");
           Feedback.loading(true, `SAVING TO ${sheet.toUpperCase()}...`);
           try {
             // Use text/plain body to avoid Apps Script CORS preflight rejection
@@ -1046,6 +1045,12 @@
       // SYNC & DATA LOADING
       // =========================================================================
       async function syncAllSheets(silent = false) {
+        if (!state.apiUrl) {
+          state.apiOnline = false;
+          updateApiBadge();
+          if (!silent) Feedback.toast.info("No Sheets endpoint configured. Using local session mode.");
+          return;
+        }
         try {
           const [kits, incidents] = await Promise.all([
             SafeQuestAPI.get("Kits"),
